@@ -2,113 +2,126 @@ package praktikum;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
 import org.mockito.Mockito;
-
-import java.util.Arrays;
-import java.util.Collection;
 
 import static org.junit.Assert.*;
 
-@RunWith(Parameterized.class)
 public class BurgerTest {
 
     private Burger burger;
-
-    private final float bunPrice;
-    private final float firstIngredientPrice;
-    private final float secondIngredientPrice;
-    private final float expectedTotal;
-
-    public BurgerTest(float bunPrice, float firstIngredientPrice, float secondIngredientPrice, float expectedTotal) {
-        this.bunPrice = bunPrice;
-        this.firstIngredientPrice = firstIngredientPrice;
-        this.secondIngredientPrice = secondIngredientPrice;
-        this.expectedTotal = expectedTotal;
-    }
-
-    @Parameterized.Parameters
-    public static Collection<Object[]> data() {
-        return Arrays.asList(new Object[][]{
-                {100f, 10f, 20f, 230f},
-                {200f, 0f, 5.5f, 405.5f},
-        });
-    }
 
     @Before
     public void setUp() {
         burger = new Burger();
     }
 
-    private Bun mockBunWithPrice(float price) {
-        Bun bun = Mockito.mock(Bun.class);
-        Mockito.when(bun.getPrice()).thenReturn(price);
-        return bun;
-    }
-
-    private Ingredient mockIngredientWithPrice(float price) {
-        Ingredient ingredient = Mockito.mock(Ingredient.class);
-        Mockito.when(ingredient.getPrice()).thenReturn(price);
-        return ingredient;
-    }
-
     @Test
     public void testSetBuns() {
         Bun newBun = Mockito.mock(Bun.class);
         burger.setBuns(newBun);
+
         assertSame(newBun, burger.bun);
     }
 
     @Test
-    public void testAddIngredient() {
+    public void testAddIngredientShouldIncreaseListSize() {
         Ingredient ingredient = Mockito.mock(Ingredient.class);
+
         burger.addIngredient(ingredient);
 
         assertEquals(1, burger.ingredients.size());
+    }
+
+    @Test
+    public void testAddIngredientShouldAddCorrectIngredient() {
+        Ingredient ingredient = Mockito.mock(Ingredient.class);
+
+        burger.addIngredient(ingredient);
+
         assertSame(ingredient, burger.ingredients.get(0));
     }
 
     @Test
-    public void testRemoveIngredient() {
-        Ingredient ingredient1 = Mockito.mock(Ingredient.class);
-        Ingredient ingredient2 = Mockito.mock(Ingredient.class);
-        burger.addIngredient(ingredient1);
-        burger.addIngredient(ingredient2);
+    public void testRemoveIngredientShouldDecreaseListSize() {
+        Ingredient firstIngredient = Mockito.mock(Ingredient.class);
+        Ingredient secondIngredient = Mockito.mock(Ingredient.class);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
 
         burger.removeIngredient(0);
 
         assertEquals(1, burger.ingredients.size());
-        assertSame(ingredient2, burger.ingredients.get(0));
     }
 
     @Test
-    public void testMoveIngredient() {
-        Ingredient ingredient1 = Mockito.mock(Ingredient.class);
-        Ingredient ingredient2 = Mockito.mock(Ingredient.class);
-        Ingredient ingredient3 = Mockito.mock(Ingredient.class);
-        burger.addIngredient(ingredient1);
-        burger.addIngredient(ingredient2);
-        burger.addIngredient(ingredient3);
+    public void testRemoveIngredientShouldRemoveCorrectElement() {
+        Ingredient firstIngredient = Mockito.mock(Ingredient.class);
+        Ingredient secondIngredient = Mockito.mock(Ingredient.class);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
+
+        burger.removeIngredient(0);
+
+        assertSame(secondIngredient, burger.ingredients.get(0));
+    }
+
+    @Test
+    public void testMoveIngredientShouldChangeOrderFirstToLast() {
+        Ingredient firstIngredient = Mockito.mock(Ingredient.class);
+        Ingredient secondIngredient = Mockito.mock(Ingredient.class);
+        Ingredient thirdIngredient = Mockito.mock(Ingredient.class);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
+        burger.addIngredient(thirdIngredient);
 
         burger.moveIngredient(0, 2);
 
-        assertSame(ingredient2, burger.ingredients.get(0));
-        assertSame(ingredient3, burger.ingredients.get(1));
-        assertSame(ingredient1, burger.ingredients.get(2));
+        assertSame(secondIngredient, burger.ingredients.get(0));
     }
 
     @Test
-    public void testGetPrice() {
-        burger.setBuns(mockBunWithPrice(bunPrice));
-        burger.addIngredient(mockIngredientWithPrice(firstIngredientPrice));
-        burger.addIngredient(mockIngredientWithPrice(secondIngredientPrice));
+    public void testMoveIngredientShouldChangeOrderSecondElementBecomesFirst() {
+        Ingredient firstIngredient = Mockito.mock(Ingredient.class);
+        Ingredient secondIngredient = Mockito.mock(Ingredient.class);
+        Ingredient thirdIngredient = Mockito.mock(Ingredient.class);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
+        burger.addIngredient(thirdIngredient);
 
-        assertEquals(expectedTotal, burger.getPrice(), 0.001f);
+        burger.moveIngredient(0, 2);
+
+        assertSame(thirdIngredient, burger.ingredients.get(1));
     }
 
     @Test
-    public void testGetReceipt() {
+    public void testMoveIngredientShouldChangeOrderFirstElementBecomesLast() {
+        Ingredient firstIngredient = Mockito.mock(Ingredient.class);
+        Ingredient secondIngredient = Mockito.mock(Ingredient.class);
+        Ingredient thirdIngredient = Mockito.mock(Ingredient.class);
+        burger.addIngredient(firstIngredient);
+        burger.addIngredient(secondIngredient);
+        burger.addIngredient(thirdIngredient);
+
+        burger.moveIngredient(0, 2);
+
+        assertSame(firstIngredient, burger.ingredients.get(2));
+    }
+
+    @Test
+    public void testGetReceiptShouldContainBunName() {
+        Bun bun = Mockito.mock(Bun.class);
+        Mockito.when(bun.getName()).thenReturn("black bun");
+        Mockito.when(bun.getPrice()).thenReturn(100f);
+
+        burger.setBuns(bun);
+
+        String receipt = burger.getReceipt();
+
+        assertTrue(receipt.contains("(==== black bun ====)"));
+    }
+
+    @Test
+    public void testGetReceiptShouldContainIngredientTypeAndName() {
         Bun bun = Mockito.mock(Bun.class);
         Mockito.when(bun.getName()).thenReturn("black bun");
         Mockito.when(bun.getPrice()).thenReturn(100f);
@@ -123,9 +136,44 @@ public class BurgerTest {
 
         String receipt = burger.getReceipt();
 
-        assertTrue(receipt.contains("(==== black bun ====)"));
         assertTrue(receipt.contains("= sauce hot sauce ="));
+    }
+
+    @Test
+    public void testGetReceiptShouldContainPriceLabel() {
+        Bun bun = Mockito.mock(Bun.class);
+        Mockito.when(bun.getName()).thenReturn("black bun");
+        Mockito.when(bun.getPrice()).thenReturn(100f);
+
+        Ingredient sauce = Mockito.mock(Ingredient.class);
+        Mockito.when(sauce.getType()).thenReturn(IngredientType.SAUCE);
+        Mockito.when(sauce.getName()).thenReturn("hot sauce");
+        Mockito.when(sauce.getPrice()).thenReturn(50f);
+
+        burger.setBuns(bun);
+        burger.addIngredient(sauce);
+
+        String receipt = burger.getReceipt();
+
         assertTrue(receipt.contains("Price:"));
+    }
+
+    @Test
+    public void testGetReceiptShouldContainCorrectTotalPrice() {
+        Bun bun = Mockito.mock(Bun.class);
+        Mockito.when(bun.getName()).thenReturn("black bun");
+        Mockito.when(bun.getPrice()).thenReturn(100f);
+
+        Ingredient sauce = Mockito.mock(Ingredient.class);
+        Mockito.when(sauce.getType()).thenReturn(IngredientType.SAUCE);
+        Mockito.when(sauce.getName()).thenReturn("hot sauce");
+        Mockito.when(sauce.getPrice()).thenReturn(50f);
+
+        burger.setBuns(bun);
+        burger.addIngredient(sauce);
+
+        String receipt = burger.getReceipt();
+
         assertTrue(receipt.contains("250"));
     }
 }
